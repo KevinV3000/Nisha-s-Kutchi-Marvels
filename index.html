@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nisha's Kutchi Marvels</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #fff8f0; color: #2b2b2b; }
+    header { background: #b3261e; color: white; text-align: center; padding: 40px 20px; }
+    header h1 { font-size: 2.2rem; }
+    header p { margin-top: 8px; }
+    .toolbar { max-width: 1000px; margin: 20px auto; padding: 0 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .toolbar input, .toolbar select { padding: 10px; font-size: 1rem; border: 1px solid #ccc; border-radius: 6px; flex: 1 1 180px; }
+    #grid { max-width: 1000px; margin: 0 auto 40px; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+    .card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; flex-direction: column; }
+    .card img { width: 100%; height: 220px; object-fit: cover; background: #eee; }
+    .info { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .price { font-weight: bold; color: #b3261e; }
+    .btn { display: block; text-align: center; padding: 10px; border-radius: 6px; text-decoration: none; font-weight: bold; }
+    .watch { background: #eee; color: #222; }
+    .order { background: #25d366; color: white; }
+    footer { background: #2b2b2b; color: white; text-align: center; padding: 20px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Nisha's Kutchi Marvels</h1>
+    <p>Handmade Kutchi clothing. Order easily on WhatsApp.</p>
+  </header>
+
+  <div class="toolbar">
+    <input type="text" id="search" placeholder="Search products...">
+    <select id="category"></select>
+  </div>
+
+  <div id="grid"></div>
+
+  <footer>&copy; 2026 Nisha's Kutchi Marvels</footer>
+
+  <script>
+    // Your WhatsApp business number: country code plus number, no plus sign, no spaces.
+    const WHATSAPP_NUMBER = "916353708942";
+
+    // One line per product. Fields: name, price in rupees, category, photo file, YouTube link.
+    const products = [
+      { name: "Sample Kurti", price: 799, category: "Kurtis", photo: "photos/kurti1.jpg", video: "https://www.youtube.com/" },
+      { name: "Sample Dupatta", price: 499, category: "Dupattas", photo: "photos/dupatta1.jpg", video: "https://www.youtube.com/" },
+      { name: "Sample Skirt", price: 999, category: "Skirts", photo: "photos/skirt1.jpg", video: "https://www.youtube.com/" }
+    ];
+
+    const grid = document.getElementById("grid");
+    const search = document.getElementById("search");
+    const categorySelect = document.getElementById("category");
+
+    // Fill the category dropdown from the products.
+    const categories = ["All", ...new Set(products.map(p => p.category))];
+    categorySelect.innerHTML = categories.map(c => `<option>${c}</option>`).join("");
+
+    function show() {
+      const text = search.value.toLowerCase();
+      const cat = categorySelect.value;
+      const list = products.filter(p =>
+        p.name.toLowerCase().includes(text) && (cat === "All" || p.category === cat)
+      );
+      grid.innerHTML = list.map(p => {
+        const msg = encodeURIComponent(`Hi, I want to order: ${p.name} (Rs ${p.price})`);
+        return `
+          <div class="card">
+            <img src="${p.photo}" alt="${p.name}">
+            <div class="info">
+              <h3>${p.name}</h3>
+              <div class="price">Rs ${p.price}</div>
+              <a class="btn watch" href="${p.video}" target="_blank">Watch video</a>
+              <a class="btn order" href="https://wa.me/${WHATSAPP_NUMBER}?text=${msg}" target="_blank">Order on WhatsApp</a>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    search.addEventListener("input", show);
+    categorySelect.addEventListener("change", show);
+    show();
+  </script>
+
+</body>
+</html>
