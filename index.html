@@ -17,6 +17,8 @@
     .card img { width: 100%; height: 220px; object-fit: cover; background: #eee; }
     .info { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .price { font-weight: bold; color: #b3261e; }
+    .sizes { font-size: 0.9rem; color: #555; }
+    .desc { font-size: 0.9rem; color: #444; flex: 1; }
     .btn { display: block; text-align: center; padding: 10px; border-radius: 6px; text-decoration: none; font-weight: bold; }
     .watch { background: #eee; color: #222; }
     .order { background: #25d366; color: white; }
@@ -45,9 +47,15 @@
 
     // One line per product. Fields: name, price in rupees, category, photo file, YouTube link.
     const products = [
-      { name: "Sample Kurti", price: 799, category: "Kurtis", photo: "photos/kurti1.jpg", video: "https://www.youtube.com/" },
-      { name: "Sample Dupatta", price: 499, category: "Dupattas", photo: "photos/dupatta1.jpg", video: "https://www.youtube.com/" },
-      { name: "Sample Skirt", price: 999, category: "Skirts", photo: "photos/skirt1.jpg", video: "https://www.youtube.com/" }
+      { name: "Crimson Patchwork Ajrakh Kurti", price: 800, sizes: "M", category: "Kurtis", photo: "photos/kurti1.jpg", video: "https://www.youtube.com/", desc: "Rich red kurti with a bold patchwork of traditional block prints and printed cuffs." },
+      { name: "Midnight Black Booti Kurti", price: 800, sizes: "M, L, XL, XXL", category: "Kurtis", photo: "photos/kurti2.jpg", video: "https://www.youtube.com/", desc: "Black cotton kurti with small cream and red motifs and a contrast red neck panel." },
+      { name: "Red Booti Kurti", price: 800, sizes: "M, L, XL, XXL", category: "Kurtis", photo: "photos/kurti3.jpg", video: "https://www.youtube.com/", desc: "Classic red kurti with an all-over motif print and a neat patterned neck and cuffs." },
+      { name: "Indigo Mirror Work Angrakha Kurti", price: 700, sizes: "M", category: "Kurtis", photo: "photos/kurti4.jpg", video: "https://www.youtube.com/", desc: "Deep blue angrakha style kurti with paisley yoke, small mirrors and yellow-red piping." },
+      { name: "Red Zigzag Yoke Paisley Kurti", price: 600, sizes: "S", category: "Kurtis", photo: "photos/kurti5.jpg", video: "https://www.youtube.com/", desc: "Red paisley print kurti with a black and white zigzag yoke and mirror buttons." },
+      { name: "Golden Mirror Yoke Floral Kurti", price: 550, sizes: "M", category: "Kurtis", photo: "photos/kurti6.jpg", video: "https://www.youtube.com/", desc: "Red floral kurti with a shiny golden yoke decorated with mirror work." },
+      { name: "Coral Silk Ajrakh Yoke Kurti", price: 550, sizes: "M", category: "Kurtis", photo: "photos/kurti7.jpg", video: "https://www.youtube.com/", desc: "Shiny coral pink kurti with a block printed black and red yoke and border." },
+      { name: "Rust Paisley Mirror Angrakha Kurti", price: 700, sizes: "M", category: "Kurtis", photo: "photos/kurti8.jpg", video: "https://www.youtube.com/", desc: "Rust red paisley kurti with an angrakha yoke, mirrors and black zigzag piping." },
+      { name: "Golden Mirror Yoke Floral Kurti (Large)", price: 550, sizes: "L", category: "Kurtis", photo: "photos/kurti9.jpg", video: "https://www.youtube.com/", desc: "Red floral kurti with a shiny golden mirror work yoke, in size large." }
     ];
 
     const grid = document.getElementById("grid");
@@ -65,13 +73,15 @@
         p.name.toLowerCase().includes(text) && (cat === "All" || p.category === cat)
       );
       grid.innerHTML = list.map(p => {
-        const msg = encodeURIComponent(`Hi, I want to order: ${p.name} (Rs ${p.price})`);
+        const msg = encodeURIComponent(`Hi, I want to order: ${p.name} (Rs ${p.price}). Size: `);
         return `
           <div class="card">
             <img src="${p.photo}" alt="${p.name}">
             <div class="info">
               <h3>${p.name}</h3>
               <div class="price">Rs ${p.price}</div>
+              <div class="sizes">Sizes: ${p.sizes}</div>
+              <p class="desc">${p.desc}</p>
               <a class="btn watch" href="${p.video}" target="_blank">Watch video</a>
               <a class="btn order" href="https://wa.me/${WHATSAPP_NUMBER}?text=${msg}" target="_blank">Order on WhatsApp</a>
             </div>
