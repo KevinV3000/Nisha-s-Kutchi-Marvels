@@ -6,77 +6,154 @@
   <title>Nisha's Kutchi Marvels</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; background: #fff8f0; color: #2b2b2b; }
-    header { background: #b3261e; color: white; text-align: center; padding: 40px 20px; }
-    header h1 { font-size: 2.2rem; }
-    header p { margin-top: 8px; }
-    .toolbar { max-width: 1000px; margin: 20px auto; padding: 0 16px; display: flex; flex-wrap: wrap; gap: 10px; }
-    .toolbar input, .toolbar select { padding: 10px; font-size: 1rem; border: 1px solid #ccc; border-radius: 6px; flex: 1 1 180px; }
-    #grid { max-width: 1000px; margin: 0 auto 40px; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
-    .card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; flex-direction: column; }
-    .card img { width: 100%; height: 220px; object-fit: cover; background: #eee; }
+    body { font-family: Georgia, 'Times New Roman', serif; background: #fff6e5; color: #3a1f1a; }
+
+    /* Bandhani style header: deep maroon with rows of tiny cream dots and a gold border */
+    header {
+      background-color: #7a1020;
+      background-image: radial-gradient(circle, #f6e3b4 2px, transparent 2.5px), radial-gradient(circle, #f6e3b4 2px, transparent 2.5px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: #fff3d6; text-align: center; padding: 50px 20px;
+      border-bottom: 6px double #d4a437;
+    }
+    header .box { display: inline-block; background: rgba(122,16,32,0.92); padding: 18px 34px; border: 2px solid #d4a437; border-radius: 6px; }
+    header h1 { font-size: 2.2rem; letter-spacing: 1px; color: #ffd978; }
+    header p { margin-top: 8px; font-style: italic; }
+
+    .toolbar { max-width: 1000px; margin: 24px auto 10px; padding: 0 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .toolbar input, .toolbar select { padding: 10px; font-size: 1rem; border: 1px solid #c9a86a; border-radius: 6px; flex: 1 1 160px; background: white; font-family: inherit; }
+
+    #grid { max-width: 1000px; margin: 10px auto 40px; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; }
+    .card { background: white; border-radius: 10px; overflow: hidden; border: 1px solid #ead9b5; box-shadow: 0 2px 8px rgba(0,0,0,0.1); display: flex; flex-direction: column; position: relative; transition: transform 0.25s, box-shadow 0.25s; }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 12px 24px rgba(122,16,32,0.25); }
+    .imgwrap { overflow: hidden; height: 260px; background: #eee; cursor: zoom-in; }
+    .imgwrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+    .card:hover .imgwrap img { transform: scale(1.08); }
+    .tag { position: absolute; top: 10px; left: 10px; background: #d4a437; color: #3a1f1a; font-size: 0.75rem; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
     .info { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-    .price { font-weight: bold; color: #b3261e; }
-    .sizes { font-size: 0.9rem; color: #555; }
-    .desc { font-size: 0.9rem; color: #444; flex: 1; }
-    .btn { display: block; text-align: center; padding: 10px; border-radius: 6px; text-decoration: none; font-weight: bold; }
-    .watch { background: #eee; color: #222; }
+    .info h3 { font-size: 1.05rem; color: #7a1020; }
+    .price { font-weight: bold; font-size: 1.1rem; color: #7a1020; }
+    .sizes { font-size: 0.9rem; color: #6b4b3e; }
+    .desc { font-size: 0.9rem; color: #4a3a33; flex: 1; }
+    .btn { display: block; text-align: center; padding: 10px; border-radius: 6px; text-decoration: none; font-weight: bold; font-family: Arial, sans-serif; }
+    .watch { background: #f3e3c0; color: #3a1f1a; }
     .order { background: #25d366; color: white; }
-    footer { background: #2b2b2b; color: white; text-align: center; padding: 20px; }
+    .empty { grid-column: 1 / -1; text-align: center; padding: 40px; color: #7a1020; }
+
+    /* Big photo view with zoom */
+    #lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 100; overflow: auto; text-align: center; }
+    #lightbox.open { display: block; }
+    #lightbox img { max-width: 100%; max-height: 92vh; margin-top: 50px; cursor: zoom-in; touch-action: pinch-zoom; transition: transform 0.2s; }
+    #lightbox img.zoomed { max-width: none; max-height: none; width: 180%; cursor: zoom-out; }
+    #close { position: fixed; top: 10px; right: 16px; font-size: 2.2rem; color: white; background: none; border: none; cursor: pointer; z-index: 101; }
+
+    /* Floating WhatsApp button */
+    #wa-float { position: fixed; bottom: 18px; right: 18px; background: #25d366; color: white; padding: 14px 20px; border-radius: 40px; text-decoration: none; font-weight: bold; font-family: Arial, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 50; }
+
+    footer { background: #7a1020; color: #fff3d6; text-align: center; padding: 30px 20px; border-top: 6px double #d4a437; line-height: 1.7; }
+    footer h2 { color: #ffd978; margin-bottom: 10px; }
+    footer .maps { display: inline-block; margin-top: 14px; padding: 10px 22px; background: #d4a437; color: #3a1f1a; text-decoration: none; font-weight: bold; border-radius: 6px; font-family: Arial, sans-serif; }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>Nisha's Kutchi Marvels</h1>
-    <p>Handmade Kutchi clothing. Order easily on WhatsApp.</p>
+    <div class="box">
+      <h1>Nisha's Kutchi Marvels</h1>
+      <p>Traditional Kutchi block prints, mirror work and more</p>
+    </div>
   </header>
 
   <div class="toolbar">
     <input type="text" id="search" placeholder="Search products...">
     <select id="category"></select>
+    <select id="size"></select>
+    <select id="sort">
+      <option value="">Sort by</option>
+      <option value="low">Price: low to high</option>
+      <option value="high">Price: high to low</option>
+    </select>
   </div>
 
   <div id="grid"></div>
 
-  <footer>&copy; 2026 Nisha's Kutchi Marvels</footer>
+  <div id="lightbox">
+    <button id="close">&times;</button>
+    <img id="bigimg" src="" alt="">
+  </div>
+
+  <a id="wa-float" href="#" target="_blank">Chat on WhatsApp</a>
+
+  <footer>
+    <h2>Visit our shop</h2>
+    <p>30-B/2, Laxmi Society Main Road,<br>Nana Mava Road, B/H Rajnagar,<br>Opp. Arman General Store,<br>Rajkot - 360 004</p>
+    <p style="margin-top:12px">૩૦-બી/૨ લક્ષ્મી સોસાયટી મેઇન રોડ,<br>નાના મવ્વા રોડ, રાજનગરની પાછળ,<br>અરમાન જનરલ સ્ટોરની સામે,<br>રાજકોટ-૩૬૦ ૦૦૪</p>
+    <a class="maps" id="maps" href="#" target="_blank">Get directions on Google Maps</a>
+    <p style="margin-top:16px">&copy; 2026 Nisha's Kutchi Marvels</p>
+  </footer>
 
   <script>
     // Your WhatsApp business number: country code plus number, no plus sign, no spaces.
     const WHATSAPP_NUMBER = "916353708942";
+    const SITE = "https://kevinv3000.github.io/Nisha-s-Kutchi-Marvels/";
 
-    // One line per product. Fields: name, price in rupees, category, photo file, YouTube link.
+    // Google Maps button. Later you can replace this with your exact Google Maps share link.
+    const MAPS_LINK = "https://maps.app.goo.gl/hC43R7yL7ZcWHvtk7?g_st=aw";
+
+    // One line per product. Fields: name, price, sizes, category, photo, video link, description, tag (optional: "New" or "Bestseller").
     const products = [
-      { name: "Crimson Patchwork Ajrakh Kurti", price: 800, sizes: "M", category: "Kurtis", photo: "photos/kurti-1.jpeg", video: "https://www.youtube.com/", desc: "Rich red kurti with a bold patchwork of traditional block prints and printed cuffs." },
-      { name: "Midnight Black Booti Kurti", price: 800, sizes: "M, L, XL, XXL", category: "Kurtis", photo: "photos/kurti-2.jpeg", video: "https://www.youtube.com/", desc: "Black cotton kurti with small cream and red motifs and a contrast red neck panel." },
-      { name: "Red Booti Kurti", price: 800, sizes: "M, L, XL, XXL", category: "Kurtis", photo: "photos/kurti-3.jpeg", video: "https://www.youtube.com/", desc: "Classic red kurti with an all-over motif print and a neat patterned neck and cuffs." },
-      { name: "Indigo Mirror Work Angrakha Kurti", price: 700, sizes: "M", category: "Kurtis", photo: "photos/kurti-4.jpeg", video: "https://www.youtube.com/", desc: "Deep blue angrakha style kurti with paisley yoke, small mirrors and yellow-red piping." },
-      { name: "Red Zigzag Yoke Paisley Kurti", price: 600, sizes: "S", category: "Kurtis", photo: "photos/kurti-5.jpeg", video: "https://www.youtube.com/", desc: "Red paisley print kurti with a black and white zigzag yoke and mirror buttons." },
-      { name: "Golden Mirror Yoke Floral Kurti", price: 550, sizes: "M", category: "Kurtis", photo: "photos/kurti-6.jpeg", video: "https://www.youtube.com/", desc: "Red floral kurti with a shiny golden yoke decorated with mirror work." },
-      { name: "Coral Silk Ajrakh Yoke Kurti", price: 550, sizes: "M", category: "Kurtis", photo: "photos/kurti-7.jpeg", video: "https://www.youtube.com/", desc: "Shiny coral pink kurti with a block printed black and red yoke and border." },
-      { name: "Rust Paisley Mirror Angrakha Kurti", price: 700, sizes: "M", category: "Kurtis", photo: "photos/kurti-8.jpeg", video: "https://www.youtube.com/", desc: "Rust red paisley kurti with an angrakha yoke, mirrors and black zigzag piping." },
-      { name: "Golden Mirror Yoke Floral Kurti (Large)", price: 550, sizes: "L", category: "Kurtis", photo: "photos/kurti-9.jpeg", video: "https://www.youtube.com/", desc: "Red floral kurti with a shiny golden mirror work yoke, in size large." }
+      { name: "Crimson Patchwork Ajrakh Kurti", price: 800, sizes: "M", category: "Kurtis", photo: "photos/kurti-1.jpeg", video: "https://www.youtube.com/", desc: "Rich red kurti with a bold patchwork of traditional block prints and printed cuffs.", tag: "New" },
+      { name: "Midnight Black Booti Kurti", price: 800, sizes: "M, L, XL, XXL", category: "Kurtis", photo: "photos/kurti-2.jpeg", video: "https://www.youtube.com/", desc: "Black cotton kurti with small cream and red motifs and a contrast red neck panel.", tag: "Bestseller" },
+      { name: "Red Booti Kurti", price: 800, sizes: "M, L, XL, XXL", category: "Kurtis", photo: "photos/kurti-3.jpeg", video: "https://www.youtube.com/", desc: "Classic red kurti with an all-over motif print and a neat patterned neck and cuffs.", tag: "" },
+      { name: "Indigo Mirror Work Angrakha Kurti", price: 700, sizes: "M", category: "Kurtis", photo: "photos/kurti-4.jpeg", video: "https://www.youtube.com/", desc: "Deep blue angrakha style kurti with paisley yoke, small mirrors and yellow-red piping.", tag: "" },
+      { name: "Red Zigzag Yoke Paisley Kurti", price: 600, sizes: "S", category: "Kurtis", photo: "photos/kurti-5.jpeg", video: "https://www.youtube.com/", desc: "Red paisley print kurti with a black and white zigzag yoke and mirror buttons.", tag: "" },
+      { name: "Golden Mirror Yoke Floral Kurti", price: 550, sizes: "M", category: "Kurtis", photo: "photos/kurti-6.jpeg", video: "https://www.youtube.com/", desc: "Red floral kurti with a shiny golden yoke decorated with mirror work.", tag: "" },
+      { name: "Coral Silk Ajrakh Yoke Kurti", price: 550, sizes: "M", category: "Kurtis", photo: "photos/kurti-7.jpeg", video: "https://www.youtube.com/", desc: "Shiny coral pink kurti with a block printed black and red yoke and border.", tag: "New" },
+      { name: "Rust Paisley Mirror Angrakha Kurti", price: 700, sizes: "M", category: "Kurtis", photo: "photos/kurti-8.jpeg", video: "https://www.youtube.com/", desc: "Rust red paisley kurti with an angrakha yoke, mirrors and black zigzag piping.", tag: "" },
+      { name: "Golden Mirror Yoke Floral Kurti (Large)", price: 550, sizes: "L", category: "Kurtis", photo: "photos/kurti-9.jpeg", video: "https://www.youtube.com/", desc: "Red floral kurti with a shiny golden mirror work yoke, in size large.", tag: "" }
     ];
 
     const grid = document.getElementById("grid");
     const search = document.getElementById("search");
     const categorySelect = document.getElementById("category");
+    const sizeSelect = document.getElementById("size");
+    const sortSelect = document.getElementById("sort");
+    const lightbox = document.getElementById("lightbox");
+    const bigimg = document.getElementById("bigimg");
 
-    // Fill the category dropdown from the products.
-    const categories = ["All", ...new Set(products.map(p => p.category))];
+    document.getElementById("wa-float").href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent("Hi, I want to know more about your products.");
+    document.getElementById("maps").href = MAPS_LINK;
+
+    const categories = ["All categories", ...new Set(products.map(p => p.category))];
     categorySelect.innerHTML = categories.map(c => `<option>${c}</option>`).join("");
+
+    const allSizes = ["S", "M", "L", "XL", "XXL"];
+    sizeSelect.innerHTML = ["All sizes", ...allSizes].map(s => `<option>${s}</option>`).join("");
 
     function show() {
       const text = search.value.toLowerCase();
       const cat = categorySelect.value;
-      const list = products.filter(p =>
-        p.name.toLowerCase().includes(text) && (cat === "All" || p.category === cat)
+      const size = sizeSelect.value;
+      let list = products.filter(p =>
+        p.name.toLowerCase().includes(text) &&
+        (cat === "All categories" || p.category === cat) &&
+        (size === "All sizes" || p.sizes.split(",").map(s => s.trim()).includes(size))
       );
+      if (sortSelect.value === "low") list.sort((a, b) => a.price - b.price);
+      if (sortSelect.value === "high") list.sort((a, b) => b.price - a.price);
+
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="empty">No products found. Try another search or size.</div>';
+        return;
+      }
+
       grid.innerHTML = list.map(p => {
-        const msg = encodeURIComponent(`Hi, I want to order: ${p.name} (Rs ${p.price}). Size: `);
+        const msg = encodeURIComponent(`Hi, I want to order: ${p.name} (Rs ${p.price}). Photo: ${SITE}${p.photo} . Size: `);
         return `
           <div class="card">
-            <img src="${p.photo}" alt="${p.name}">
+            ${p.tag ? `<span class="tag">${p.tag}</span>` : ""}
+            <div class="imgwrap" data-photo="${p.photo}"><img src="${p.photo}" alt="${p.name}"></div>
             <div class="info">
               <h3>${p.name}</h3>
               <div class="price">Rs ${p.price}</div>
@@ -87,10 +164,25 @@
             </div>
           </div>`;
       }).join("");
+
+      document.querySelectorAll(".imgwrap").forEach(el => {
+        el.addEventListener("click", () => {
+          bigimg.src = el.dataset.photo;
+          bigimg.classList.remove("zoomed");
+          lightbox.classList.add("open");
+        });
+      });
     }
+
+    // Tap the big photo to zoom in and out. On phones you can also pinch to zoom.
+    bigimg.addEventListener("click", () => bigimg.classList.toggle("zoomed"));
+    document.getElementById("close").addEventListener("click", () => lightbox.classList.remove("open"));
+    lightbox.addEventListener("click", e => { if (e.target === lightbox) lightbox.classList.remove("open"); });
 
     search.addEventListener("input", show);
     categorySelect.addEventListener("change", show);
+    sizeSelect.addEventListener("change", show);
+    sortSelect.addEventListener("change", show);
     show();
   </script>
 
