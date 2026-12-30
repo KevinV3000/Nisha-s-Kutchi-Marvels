@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang='en'>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
   <title>Nisha's Kutchi Marvels</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: Georgia, 'Times New Roman', serif; background: #fff6e5; color: #3a1f1a; }
 
-    /* Bandhani style header: deep maroon with rows of tiny cream dots and a gold border */
+    /* Bandhani style header: deep maroon with tiny cream dots and a gold border */
     header {
       background-color: #7a1020;
       background-image: radial-gradient(circle, #f6e3b4 2px, transparent 2.5px), radial-gradient(circle, #f6e3b4 2px, transparent 2.5px);
@@ -21,7 +21,11 @@
     header h1 { font-size: 2.2rem; letter-spacing: 1px; color: #ffd978; }
     header p { margin-top: 8px; font-style: italic; }
 
-    .toolbar { max-width: 1000px; margin: 24px auto 10px; padding: 0 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .tabs { max-width: 1000px; margin: 22px auto 0; padding: 0 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab { padding: 9px 16px; border: 1px solid #c9a86a; background: white; color: #7a1020; border-radius: 20px; cursor: pointer; font-family: inherit; font-size: 0.95rem; }
+    .tab.active { background: #7a1020; color: #ffd978; border-color: #7a1020; }
+
+    .toolbar { max-width: 1000px; margin: 14px auto 10px; padding: 0 16px; display: flex; flex-wrap: wrap; gap: 10px; }
     .toolbar input, .toolbar select { padding: 10px; font-size: 1rem; border: 1px solid #c9a86a; border-radius: 6px; flex: 1 1 160px; background: white; font-family: inherit; }
 
     #grid { max-width: 1000px; margin: 10px auto 40px; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; }
@@ -31,6 +35,7 @@
     .imgwrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
     .card:hover .imgwrap img { transform: scale(1.08); }
     .tag { position: absolute; top: 10px; left: 10px; background: #d4a437; color: #3a1f1a; font-size: 0.75rem; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
+    .stock { font-size: 0.85rem; font-weight: bold; color: #b3261e; }
     .info { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .info h3 { font-size: 1.05rem; color: #7a1020; }
     .price { font-weight: bold; font-size: 1.1rem; color: #7a1020; }
@@ -39,12 +44,13 @@
     .btn { display: block; text-align: center; padding: 10px; border-radius: 6px; text-decoration: none; font-weight: bold; font-family: Arial, sans-serif; }
     .watch { background: #f3e3c0; color: #3a1f1a; }
     .order { background: #25d366; color: white; }
+    .soldout { background: #ddd; color: #777; }
     .empty { grid-column: 1 / -1; text-align: center; padding: 40px; color: #7a1020; }
 
     /* Big photo view with zoom */
     #lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 100; overflow: auto; text-align: center; }
     #lightbox.open { display: block; }
-    #lightbox img { max-width: 100%; max-height: 92vh; margin-top: 50px; cursor: zoom-in; touch-action: pinch-zoom; transition: transform 0.2s; }
+    #lightbox img { max-width: 100%; max-height: 92vh; margin-top: 50px; cursor: zoom-in; touch-action: pinch-zoom; }
     #lightbox img.zoomed { max-width: none; max-height: none; width: 180%; cursor: zoom-out; }
     #close { position: fixed; top: 10px; right: 16px; font-size: 2.2rem; color: white; background: none; border: none; cursor: pointer; z-index: 101; }
 
@@ -59,166 +65,191 @@
 <body>
 
   <header>
-    <div class="box">
+    <div class='box'>
       <h1>Nisha's Kutchi Marvels</h1>
       <p>Traditional Kutchi block prints, mirror work and more</p>
     </div>
   </header>
 
-  <div class="toolbar">
-    <input type="text" id="search" placeholder="Search products...">
-    <select id="category"></select>
-    <select id="size"></select>
-    <select id="sort">
-      <option value="">Sort by</option>
-      <option value="low">Price: low to high</option>
-      <option value="high">Price: high to low</option>
+  <div class='tabs' id='tabs'></div>
+
+  <div class='toolbar'>
+    <input type='text' id='search' placeholder='Search products...'>
+    <select id='size'></select>
+    <select id='sort'>
+      <option value=''>Sort by</option>
+      <option value='low'>Price: low to high</option>
+      <option value='high'>Price: high to low</option>
     </select>
   </div>
 
-  <div id="grid"></div>
+  <div id='grid'><div class='empty'>Loading products...</div></div>
 
-  <div id="lightbox">
-    <button id="close">&times;</button>
-    <img id="bigimg" src="" alt="">
+  <div id='lightbox'>
+    <button id='close'>&times;</button>
+    <img id='bigimg' src='' alt=''>
   </div>
 
-  <a id="wa-float" href="#" target="_blank">Chat on WhatsApp</a>
+  <a id='wa-float' href='#' target='_blank'>Chat on WhatsApp</a>
 
   <footer>
     <h2>Visit our shop</h2>
     <p>30-B/2, Laxmi Society Main Road,<br>Nana Mava Road, B/H Rajnagar,<br>Opp. Arman General Store,<br>Rajkot - 360 004</p>
-    <p style="margin-top:12px">૩૦-બી/૨ લક્ષ્મી સોસાયટી મેઇન રોડ,<br>નાના મવ્વા રોડ, રાજનગરની પાછળ,<br>અરમાન જનરલ સ્ટોરની સામે,<br>રાજકોટ-૩૬૦ ૦૦૪</p>
-    <a class="maps" id="maps" href="#" target="_blank">Get directions on Google Maps</a>
-    <p style="margin-top:16px">&copy; 2026 Nisha's Kutchi Marvels</p>
+    <p style='margin-top:12px'>૩૦-બી/૨ લક્ષ્મી સોસાયટી મેઇન રોડ,<br>નાના મવ્વા રોડ, રાજનગરની પાછળ,<br>અરમાન જનરલ સ્ટોરની સામે,<br>રાજકોટ-૩૬૦ ૦૦૪</p>
+    <a class='maps' id='maps' href='#' target='_blank'>Get directions on Google Maps</a>
+    <p style='margin-top:16px'>&copy; 2026 Nisha's Kutchi Marvels</p>
   </footer>
 
   <script>
     // Your WhatsApp business number: country code plus number, no plus sign, no spaces.
-    const WHATSAPP_NUMBER = "916353708942";
-    const SITE = "https://kevinv3000.github.io/Nisha-s-Kutchi-Marvels/";
+    const WHATSAPP_NUMBER = '916353708942';
+    const SITE = 'https://kevinv3000.github.io/Nisha-s-Kutchi-Marvels/';
+    const MAPS_LINK = 'https://maps.app.goo.gl/hC43R7yL7ZcWHvtk7?g_st=aw';
 
-    // Google Maps button. Later you can replace this with your exact Google Maps share link.
-    const MAPS_LINK = "https://maps.app.goo.gl/hC43R7yL7ZcWHvtk7?g_st=aw";
+    // Paste the link from Google Sheets: File, Share, Publish to web, CSV.
+    const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRqJxoAqmkYr-c0Cstbb4-ly15LZRMpeGhUY2RriKPs22ogXWLT0bynVNaP5QZAuwKtvLvLClBEean_/pub?gid=0&single=true&output=csv';
 
-    // One line per product. Fields: name, price, sizes, category, photo, video link, description, tag (optional: "New" or "Bestseller").
-    const products = [
-     { name: "Crimson Patchwork Ajrakh Kurti", price: 800, sizes: "M", category: "Single Piece Kurtis", photo: "photos/kurti-1.jpeg", video: "https://www.youtube.com/", desc: "Rich red kurti with a bold patchwork of traditional block prints and printed cuffs.", tag: "New" },
-{ name: "Midnight Black Booti Kurti", price: 800, sizes: "M, L, XL, XXL", category: "Single Piece Kurtis", photo: "photos/kurti-2.jpeg", video: "https://www.youtube.com/", desc: "Black cotton kurti with small cream and red motifs and a contrast red neck panel.", tag: "Bestseller" },
-{ name: "Red Booti Kurti", price: 800, sizes: "M, L, XL, XXL", category: "Single Piece Kurtis", photo: "photos/kurti-3.jpeg", video: "https://www.youtube.com/", desc: "Classic red kurti with an all-over motif print and a neat patterned neck and cuffs.", tag: "" },
-{ name: "Indigo Mirror Work Angrakha Kurti", price: 700, sizes: "M", category: "Single Piece Kurtis", photo: "photos/kurti-4.jpeg", video: "https://www.youtube.com/", desc: "Deep blue angrakha style kurti with paisley yoke, small mirrors and yellow-red piping.", tag: "" },
-{ name: "Red Zigzag Yoke Paisley Kurti", price: 600, sizes: "S", category: "Single Piece Kurtis", photo: "photos/kurti-5.jpeg", video: "https://www.youtube.com/", desc: "Red paisley print kurti with a black and white zigzag yoke and mirror buttons.", tag: "" },
-{ name: "Golden Mirror Yoke Floral Kurti", price: 550, sizes: "M", category: "Single Piece Kurtis", photo: "photos/kurti-6.jpeg", video: "https://www.youtube.com/", desc: "Red floral kurti with a shiny golden yoke decorated with mirror work.", tag: "" },
-{ name: "Coral Silk Ajrakh Yoke Kurti", price: 550, sizes: "M", category: "Single Piece Kurtis", photo: "photos/kurti-7.jpeg", video: "https://www.youtube.com/", desc: "Shiny coral pink kurti with a block printed black and red yoke and border.", tag: "New" },
-{ name: "Rust Paisley Mirror Angrakha Kurti", price: 700, sizes: "M", category: "Single Piece Kurtis", photo: "photos/kurti-8.jpeg", video: "https://www.youtube.com/", desc: "Rust red paisley kurti with an angrakha yoke, mirrors and black zigzag piping.", tag: "" },
-{ name: "Golden Mirror Yoke Floral Kurti (Large)", price: 550, sizes: "L", category: "Single Piece Kurtis", photo: "photos/kurti-9.jpeg", video: "https://www.youtube.com/", desc: "Red floral kurti with a shiny golden mirror work yoke, in size large.", tag: "" },
-{ name: "Blue Green Geometric Print Kurti", price: 700, sizes: "L", category: "Single Piece Kurtis", photo: "photos/kurti-10.jpeg", video: "https://www.youtube.com/", desc: "Sleeveless kurti featuring a striking blue and green geometric triangle print.", tag: "New" },
-{ name: "Indigo Floral Block Print Kurti", price: 700, sizes: "L", category: "Single Piece Kurtis", photo: "photos/kurti-11.jpeg", video: "https://www.youtube.com/", desc: "Sleeveless indigo blue kurti with an intricate traditional floral block print.", tag: "" },
-{ name: "Turquoise All Over Print Kurti", price: 700, sizes: "L", category: "Single Piece Kurtis", photo: "photos/kurti-12.jpeg", video: "https://www.youtube.com/", desc: "Elegant turquoise kurti with an all-over delicate print and three-quarter sleeves.", tag: "New" },
-{ name: "Blue Ajrakh Yoke Printed Kurti", price: 700, sizes: "L", category: "Single Piece Kurtis", photo: "photos/kurti-13.jpeg", video: "https://www.youtube.com/", desc: "Blue printed kurti with a contrasting rust-toned traditional yoke and decorative borders.", tag: "" },
-{ name: "Rust Floral Printed Flared Kurti", price: 800, sizes: "L", category: "Single Piece Kurtis", photo: "photos/kurti-14.jpeg", video: "https://www.youtube.com/", desc: "Rust orange flared kurti featuring an all-over traditional floral print and three-quarter sleeves.", tag: "New" },
-{ name: "Navy Blue Golden Border Printed Kurti", price: 650, sizes: "L, XL", category: "Single Piece Kurtis", photo: "photos/kurti-15.jpeg", video: "https://www.youtube.com/", desc: "Navy blue kurti with golden traditional motifs and an elaborate printed hem and sleeve border.", tag: "" },
-{ name: "Pink Floral Cotton Kurti", price: 550, sizes: "2XL", category: "Single Piece Kurtis", photo: "photos/kurti-16.jpeg", video: "https://www.youtube.com/", desc: "Bright pink kurti decorated with an all-over traditional floral print and three-quarter sleeves.", tag: "" },
-{ name: "Purple Floral Cotton Kurti", price: 550, sizes: "2XL", category: "Single Piece Kurtis", photo: "photos/kurti-17.jpeg", video: "https://www.youtube.com/", desc: "Beautiful purple kurti featuring a delicate all-over cream floral print.", tag: "" },
-{ name: "Lime Green Printed Kurti", price: 600, sizes: "M, L, XL, XXL", category: "Single Piece Kurtis", photo: "photos/kurti-18.jpeg", video: "https://www.youtube.com/", desc: "Light lime green kurti with subtle decorative motifs and a simple elegant neckline.", tag: "Bestseller" },
-{ name: "Rust Blue Ajrakh Printed Kurti", price: 800, sizes: "XL", category: "Single Piece Kurtis", photo: "photos/kurti-19.jpeg", video: "https://www.youtube.com/", desc: "Rust and blue traditional printed kurti featuring a detailed contrasting yoke and patterned borders.", tag: "" },
-{ name: "Blue Rust Ajrakh Yoke Kurti", price: 800, sizes: "XL", category: "Single Piece Kurtis", photo: "photos/kurti-20.jpeg", video: "https://www.youtube.com/", desc: "Deep blue kurti with a striking rust-coloured Ajrakh-inspired yoke and matching decorative borders.", tag: "" },
-{ name: "Mustard Yellow Mirror Work Anarkali", price: 1090, sizes: "Not specified", category: "Single Piece Kurtis", photo: "photos/kurti-21.jpeg", video: "https://www.youtube.com/", desc: "Mustard yellow flared Anarkali-style outfit featuring a colourful mirror-work yoke and contrasting sleeves.", tag: "New" },
-{ name: "Maroon Traditional Printed Anarkali", price: 1090, sizes: "Not specified", category: "Single Piece Kurtis", photo: "photos/kurti-22.jpeg", video: "https://www.youtube.com/", desc: "Elegant maroon flared Anarkali with a detailed traditional printed yoke and matching sleeve borders.", tag: "" },
-{ name: "Navy Blue Printed Anarkali Dress", price: 1090, sizes: "Not specified", category: "Single Piece Kurtis", photo: "photos/kurti-23.jpeg", video: "https://www.youtube.com/", desc: "Classic navy blue flared Anarkali dress with a contrasting red printed yoke and decorative neckline.", tag: "" },
-{ name: "Beige Rust Ajrakh Printed Kurti", price: 800, sizes: "XXL", category: "Single Piece Kurtis", photo: "photos/kurti-24.jpeg", video: "https://www.youtube.com/", desc: "Beige kurti with a beautiful rust-coloured Ajrakh-inspired neckline, sleeve details and hem border.", tag: "" },
-      { name: "Teal Paisley Mirror Yoke Kurti Set", price: 990, sizes: "M, L, XL, XXL, XXXL", category: "Two Piece Kurtis", photo: "photos/dkurti-1.jpeg", video: "https://www.youtube.com/", desc: "Teal kurti with a yellow paisley print, a mirror-work yoke and matching mustard pants.", tag: "" },
-      { name: "Indigo Geometric Print Plazo Set", price: 1050, sizes: "L", category: "Two Piece Kurtis", photo: "photos/dkurti-2.jpeg", video: "https://www.youtube.com/", desc: "Blue and lime geometric print kurti with matching indigo floral plazo pants.", tag: "" },
-      { name: "Blue Block Print Plazzo Set", price: 1200, sizes: "S, M, L, XL, XXL", category: "Two Piece Kurtis", photo: "photos/dkurti-3.jpeg", video: "https://www.youtube.com/", desc: "Cotton flex kurti set with a blue and green block print, mandarin collar, roll-up sleeves and side pockets.", tag: "" },
-      { name: "Sunshine Yellow Floral Plazo Set", price: 500, sizes: "L", category: "Two Piece Kurtis", photo: "photos/dkurti-4.jpeg", video: "https://www.youtube.com/", desc: "Bright yellow kurti with a pink and white floral print and matching plazo pants.", tag: "" },
-      { name: "Rust Mirror Work Anarkali Set", price: 1200, sizes: "XL", category: "Two Piece", photo: "photos/dkurti-5.jpeg", video: "https://www.youtube.com/", desc: "Rust orange kurti with a mirror-work V neckline, a block printed floral body and a matching dupatta.", tag: "" },
-    { name: "Indigo Block Print Kurti Set with Kota Dupatta", price: 0, sizes: "Not specified", category: "Three Piece", photo: "photos/tkurti-1.jpeg", video: "https://www.youtube.com/", desc: "Indigo kurti with a white block print, a printed yoke, cream palazzo with border embroidery and a Kota dupatta.", tag: "" },
-{ name: "Black Mirror Yoke Kurti Set with Kota Dupatta", price: 0, sizes: "Not specified", category: "Three Piece", photo: "photos/tkurti-2.jpeg", video: "https://www.youtube.com/", desc: "Black kurti with a small motif print, a mirror-work yoke, cream pants and a Kota dupatta.", tag: "" },
-{ name: "Magenta Chikankari Anarkali Set", price: 1400, sizes: "M", category: "Three Piece", photo: "photos/tkurti-3.jpeg", video: "https://www.youtube.com/", desc: "Magenta flared kurti with white embroidery on the yoke and hem, matching pants and an embroidered dupatta.", tag: "Bestseller" },
-{ name: "Black Elephant Print Flared Kurti Set", price: 1250, sizes: "L", category: "Three Piece", photo: "photos/tkurti-4.jpeg", video: "https://www.youtube.com/", desc: "Black flared kurti with rust elephant motifs, a embroidered V neck, dotted pants and a matching dupatta.", tag: "New" },
-{ name: "Teal Floral Zigzag Kurti Set", price: 700, sizes: "L", category: "Three Piece", photo: "photos/tkurti-5.jpeg", video: "https://www.youtube.com/", desc: "Cream and teal floral kurti with a zigzag print bottom and a border dupatta.", tag: "" },
-{ name: "Emerald Rose Print Angrakha Set", price: 700, sizes: "L", category: "Three Piece", photo: "photos/tkurti-6.jpeg", video: "https://www.youtube.com/", desc: "Deep green kurti with red and gold roses, a lace angrakha neckline, rosebud pants and a border dupatta.", tag: "" },
-{ name: "Violet Floral Block Print Set", price: 700, sizes: "L", category: "Three Piece", photo: "photos/tkurti-7.jpeg", video: "https://www.youtube.com/", desc: "Purple kurti with a white floral block print, matching booti pants and a border dupatta.", tag: "" },
-{ name: "Marigold Floral Angrakha Set", price: 700, sizes: "L", category: "Three Piece", photo: "photos/tkurti-8.jpeg", video: "https://www.youtube.com/", desc: "Yellow kurti with a floral print and lace angrakha neckline, leaf print pants and a border dupatta.", tag: "" },
-{ name: "Steel Blue Floral Zigzag Set", price: 700, sizes: "L", category: "Three Piece", photo: "photos/tkurti-9.jpeg", video: "https://www.youtube.com/", desc: "Blue kurti with a lime floral print, lime zigzag pants and a zigzag border dupatta.", tag: "" },
-{ name: "Lime Ikat Angrakha Set", price: 700, sizes: "L", category: "Three Piece", photo: "photos/tkurti-10.jpeg", video: "https://www.youtube.com/", desc: "Lime and teal ikat print kurti with a lace angrakha neckline, zigzag pants and a matching dupatta.", tag: "" },
-{ name: "Mustard Paisley Geometric Set", price: 700, sizes: "XL", category: "Three Piece", photo: "photos/tkurti-11.jpeg", video: "https://www.youtube.com/", desc: "Mustard kurti with a blue and cream paisley print, geometric pants and a border dupatta.", tag: "" },
-{ name: "Black Moon Print Set", price: 700, sizes: "XL", category: "Three Piece", photo: "photos/tkurti-12.jpeg", video: "https://www.youtube.com/", desc: "Black kurti with big cream circle prints, plain black pants and a booti border dupatta.", tag: "" },
-{ name: "Golden Ikat Diamond Set", price: 700, sizes: "XL", category: "Three Piece", photo: "photos/tkurti-13.jpeg", video: "https://www.youtube.com/", desc: "Mustard and white ikat print kurti with diamond print pants and a border dupatta.", tag: "" },
-{ name: "Maroon Geometric Block Print Set", price: 700, sizes: "2XL", category: "Three Piece", photo: "photos/tkurti-14.jpeg", video: "https://www.youtube.com/", desc: "Maroon kurti with a white and mustard geometric block print, striped pants and a border dupatta.", tag: "" },
-{ name: "Mustard Paisley Geometric Set (2XL)", price: 700, sizes: "2XL", category: "Three Piece", photo: "photos/tkurti-15.jpeg", video: "https://www.youtube.com/", desc: "Mustard kurti with a blue and cream paisley print, geometric pants and a border dupatta.", tag: "" }  
-    ];
+    const grid = document.getElementById('grid');
+    const tabsBox = document.getElementById('tabs');
+    const search = document.getElementById('search');
+    const sizeSelect = document.getElementById('size');
+    const sortSelect = document.getElementById('sort');
+    const lightbox = document.getElementById('lightbox');
+    const bigimg = document.getElementById('bigimg');
 
-    const grid = document.getElementById("grid");
-    const search = document.getElementById("search");
-    const categorySelect = document.getElementById("category");
-    const sizeSelect = document.getElementById("size");
-    const sortSelect = document.getElementById("sort");
-    const lightbox = document.getElementById("lightbox");
-    const bigimg = document.getElementById("bigimg");
+    let products = [];
+    let activeCat = 'All';
 
-    document.getElementById("wa-float").href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent("Hi, I want to know more about your products.");
-    document.getElementById("maps").href = MAPS_LINK;
+    document.getElementById('wa-float').href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent('Hi, I want to know more about your products.');
+    document.getElementById('maps').href = MAPS_LINK;
 
-    const categories = ["All categories", ...new Set(products.map(p => p.category))];
-    categorySelect.innerHTML = categories.map(c => `<option>${c}</option>`).join("");
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
 
-   const allSizes = ["S", "M", "L", "XL", "XXL", "XXXL", "2XL"];
-    sizeSelect.innerHTML = ["All sizes", ...allSizes].map(s => `<option>${s}</option>`).join("");
+    // Reads CSV text, including boxes with commas inside quotes.
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cur = '', q = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (q) {
+          if (c === '"') {
+            if (text[i + 1] === '"') { cur += '"'; i++; } else { q = false; }
+          } else { cur += c; }
+        } else if (c === '"') { q = true; }
+        else if (c === ',') { row.push(cur); cur = ''; }
+        else if (c === '\n' || c === '\r') {
+          if (c === '\r' && text[i + 1] === '\n') i++;
+          row.push(cur); rows.push(row); row = []; cur = '';
+        } else { cur += c; }
+      }
+      if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+      return rows;
+    }
+
+    function photoPath(p) {
+      return p.startsWith('http') ? p : 'photos/' + p;
+    }
+
+    function setup() {
+      const cats = ['All', ...new Set(products.map(p => p.category).filter(c => c))];
+      tabsBox.innerHTML = cats.map(c => `<button class='tab${c === activeCat ? ' active' : ''}' data-cat='${esc(c)}'>${esc(c)}</button>`).join('');
+
+      const order = ['S', 'M', 'L', 'XL', 'XXL', '2XL', 'XXXL', '3XL'];
+      const found = new Set();
+      products.forEach(p => p.sizes.split(',').map(s => s.trim()).filter(s => s).forEach(s => found.add(s)));
+      const sizes = [...found].sort((a, b) => (order.indexOf(a) + 100 * (order.indexOf(a) < 0)) - (order.indexOf(b) + 100 * (order.indexOf(b) < 0)));
+      sizeSelect.innerHTML = ['All sizes', ...sizes].map(s => `<option>${esc(s)}</option>`).join('');
+      show();
+    }
 
     function show() {
       const text = search.value.toLowerCase();
-      const cat = categorySelect.value;
       const size = sizeSelect.value;
       let list = products.filter(p =>
         p.name.toLowerCase().includes(text) &&
-        (cat === "All categories" || p.category === cat) &&
-        (size === "All sizes" || p.sizes.split(",").map(s => s.trim()).includes(size))
+        (activeCat === 'All' || p.category === activeCat) &&
+        (size === 'All sizes' || p.sizes.split(',').map(s => s.trim()).includes(size))
       );
-      if (sortSelect.value === "low") list.sort((a, b) => a.price - b.price);
-      if (sortSelect.value === "high") list.sort((a, b) => b.price - a.price);
+      const price = p => p.priceNum || 999999;
+      if (sortSelect.value === 'low') list.sort((a, b) => price(a) - price(b));
+      if (sortSelect.value === 'high') list.sort((a, b) => b.priceNum - a.priceNum);
 
       if (list.length === 0) {
-        grid.innerHTML = '<div class="empty">No products found. Try another search or size.</div>';
+        grid.innerHTML = "<div class='empty'>No products found. Try another search or size.</div>";
         return;
       }
 
       grid.innerHTML = list.map(p => {
-        const msg = encodeURIComponent(`Hi, I want to order: ${p.name} (Rs ${p.price}). Photo: ${SITE}${p.photo} . Size: `);
+        const img = photoPath(p.photo);
+        const fullImg = img.startsWith('http') ? img : SITE + img;
+        const soldOut = /sold/i.test(p.stock);
+        const left = parseInt(p.stock);
+        const stockLine = soldOut ? `<div class='stock'>Sold out</div>` : (left > 0 && left <= 5 ? `<div class='stock'>Only ${left} left</div>` : '');
+        const priceText = p.priceNum ? 'Rs ' + p.priceNum : 'Price on request';
+        const msg = encodeURIComponent(`Hi, I want to order: ${p.name} (${priceText}). Photo: ${fullImg} . Size: `);
+        const watch = p.video ? `<a class='btn watch' href='${esc(p.video)}' target='_blank'>Watch video</a>` : '';
+        const order = soldOut ? `<span class='btn soldout'>Sold out</span>` : `<a class='btn order' href='https://wa.me/${WHATSAPP_NUMBER}?text=${msg}' target='_blank'>Order on WhatsApp</a>`;
         return `
-          <div class="card">
-            ${p.tag ? `<span class="tag">${p.tag}</span>` : ""}
-            <div class="imgwrap" data-photo="${p.photo}"><img src="${p.photo}" alt="${p.name}"></div>
-            <div class="info">
-              <h3>${p.name}</h3>
-              <div class="price">Rs ${p.price}</div>
-              <div class="sizes">Sizes: ${p.sizes}</div>
-              <p class="desc">${p.desc}</p>
-              <a class="btn watch" href="${p.video}" target="_blank">Watch video</a>
-              <a class="btn order" href="https://wa.me/${WHATSAPP_NUMBER}?text=${msg}" target="_blank">Order on WhatsApp</a>
+          <div class='card'>
+            ${p.tag ? `<span class='tag'>${esc(p.tag)}</span>` : ''}
+            <div class='imgwrap' data-photo='${esc(img)}'><img src='${esc(img)}' alt='${esc(p.name)}' loading='lazy'></div>
+            <div class='info'>
+              <h3>${esc(p.name)}</h3>
+              <div class='price'>${priceText}</div>
+              ${p.sizes ? `<div class='sizes'>Sizes: ${esc(p.sizes)}</div>` : ''}
+              ${stockLine}
+              <p class='desc'>${esc(p.description)}</p>
+              ${watch}
+              ${order}
             </div>
           </div>`;
-      }).join("");
-
-      document.querySelectorAll(".imgwrap").forEach(el => {
-        el.addEventListener("click", () => {
-          bigimg.src = el.dataset.photo;
-          bigimg.classList.remove("zoomed");
-          lightbox.classList.add("open");
-        });
-      });
+      }).join('');
     }
 
-    // Tap the big photo to zoom in and out. On phones you can also pinch to zoom.
-    bigimg.addEventListener("click", () => bigimg.classList.toggle("zoomed"));
-    document.getElementById("close").addEventListener("click", () => lightbox.classList.remove("open"));
-    lightbox.addEventListener("click", e => { if (e.target === lightbox) lightbox.classList.remove("open"); });
+    // Tap a photo to open it big. Tap again to zoom. On phones you can also pinch to zoom.
+    grid.addEventListener('click', e => {
+      const wrap = e.target.closest('.imgwrap');
+      if (!wrap) return;
+      bigimg.src = wrap.dataset.photo;
+      bigimg.classList.remove('zoomed');
+      lightbox.classList.add('open');
+    });
+    bigimg.addEventListener('click', () => bigimg.classList.toggle('zoomed'));
+    document.getElementById('close').addEventListener('click', () => lightbox.classList.remove('open'));
+    lightbox.addEventListener('click', e => { if (e.target === lightbox) lightbox.classList.remove('open'); });
 
-    search.addEventListener("input", show);
-    categorySelect.addEventListener("change", show);
-    sizeSelect.addEventListener("change", show);
-    sortSelect.addEventListener("change", show);
-    show();
+    tabsBox.addEventListener('click', e => {
+      const b = e.target.closest('.tab');
+      if (!b) return;
+      activeCat = b.dataset.cat;
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === b));
+      show();
+    });
+    search.addEventListener('input', show);
+    sizeSelect.addEventListener('change', show);
+    sortSelect.addEventListener('change', show);
+
+    // Load the products from the Google Sheet.
+    fetch(SHEET_CSV_URL)
+      .then(r => r.text())
+      .then(t => {
+        const rows = parseCSV(t);
+        const head = rows[0].map(h => h.trim().toLowerCase());
+        products = rows.slice(1)
+          .filter(r => (r[0] || '').trim() !== '')
+          .map(r => {
+            const o = {};
+            head.forEach((h, i) => { o[h] = (r[i] || '').trim(); });
+            o.priceNum = parseFloat(o.price) || 0;
+            return o;
+          });
+        setup();
+      })
+      .catch(() => {
+        grid.innerHTML = "<div class='empty'>Could not load products. Please check the sheet link and try again.</div>";
+      });
   </script>
 
 </body>
